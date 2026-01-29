@@ -1,55 +1,24 @@
-/**
- * ERC-8004 Agent Registration Script
- * 
- * Uses the Agent0 SDK (https://sdk.ag0.xyz/) for registration.
- * The SDK handles:
- * - Two-step registration flow (mint → upload → setAgentURI)
- * - IPFS uploads via Pinata
- * - Proper metadata format with registrations array
- * 
- * Requirements:
- * - PRIVATE_KEY in .env (wallet with testnet ETH for gas)
- * - PINATA_JWT in .env (for IPFS uploads)
- * - RPC_URL in .env (optional, defaults to public endpoint)
- * 
- * Run with: npm run register
- */
-
 import 'dotenv/config';
 import { SDK } from 'agent0-sdk';
 
-// ============================================================================
-// Agent Configuration
-// ============================================================================
-
+// Agent configuration
 const AGENT_CONFIG = {
   name: '8004-demo-agent',
-  description: ' a demo agent to showcase 8004 registration best practices',
+  description: 'A demo agent to showcase 8004 registration best practices',
   image: 'https://upload.wikimedia.org/wikipedia/commons/f/fd/Ethereum_Logo.png',
-  // Update these URLs when you deploy your agent
   a2aEndpoint: 'https://8004-demo-agent.example.com/.well-known/agent-card.json',
   mcpEndpoint: 'https://8004-demo-agent.example.com/mcp',
 };
 
-// ============================================================================
-// Main Registration Flow
-// ============================================================================
-
 async function main() {
-  // Validate environment
   const privateKey = process.env.PRIVATE_KEY;
-  if (!privateKey) {
-    throw new Error('PRIVATE_KEY not set in .env');
-  }
+  if (!privateKey) throw new Error('PRIVATE_KEY not set in .env');
 
   const pinataJwt = process.env.PINATA_JWT;
-  if (!pinataJwt) {
-    throw new Error('PINATA_JWT not set in .env');
-  }
+  if (!pinataJwt) throw new Error('PINATA_JWT not set in .env');
 
   const rpcUrl = process.env.RPC_URL || 'https://ethereum-sepolia-rpc.publicnode.com';
 
-  // Initialize SDK
   console.log('🔧 Initializing Agent0 SDK...');
   const sdk = new SDK({
     chainId: 11155111,
@@ -59,7 +28,7 @@ async function main() {
     pinataJwt,
   });
 
-  // Create agent
+  // 🚀 Agent oluştur
   console.log('📝 Creating agent...');
   const agent = sdk.createAgent(
     AGENT_CONFIG.name,
@@ -67,47 +36,31 @@ async function main() {
     AGENT_CONFIG.image
   );
 
-  // Configure endpoints
+  // Endpoint ayarları
   console.log('🔗 Setting A2A endpoint...');
   await agent.setA2A(AGENT_CONFIG.a2aEndpoint);
   console.log('🔗 Setting MCP endpoint...');
   await agent.setMCP(AGENT_CONFIG.mcpEndpoint);
 
-  // Configure trust models
   console.log('🔐 Setting trust models...');
   agent.setTrust(true, true, true);
 
-  // Set status flags
-  // Best practice: Keep active=false until your agent is production-ready
-  // Change to true when you're ready for users to discover your agent
   agent.setActive(false);
   agent.setX402Support(false);
 
-  // Optional: Add OASF skills and domains for better discoverability
-  // Browse taxonomy: https://github.com/agntcy/oasf
-  // agent.addSkill('natural_language_processing/natural_language_generation/summarization');
-  // agent.addDomain('technology/software_engineering');
+  // Metadata upload ve on-chain register
+  console.log('⛓️ Registering agent on Ethereum Sepolia...');
+  await agent.registerIPFS(); // burada agent tanımlı, çalışacak
 
-  // Register on-chain with IPFS
-  console.log('⛓️  Registering agent on Ethereum Sepolia...');
-  console.log('   This will:');
-  console.log('   1. Mint agent NFT on-chain');
-  console.log('   2. Upload metadata to IPFS');
-  console.log('   3. Set agent URI on-chain');
-  console.log('');
-
-  const result = await agent.registerIPFS();
-
-  // Output results
+  // Sonuçları yazdır
   console.log('');
   console.log('✅ Agent registered successfully!');
   console.log('');
-  console.log('🆔 Agent ID:', result.agentId);
-  console.log('📄 Agent URI:', result.agentURI);
+  console.log('🆔 Agent ID:', agent.id);
+  console.log('📄 Agent URI:', agent.uri);
   console.log('');
-   console.log('🌐 View your agent on 8004scan:');
-   const agentIdNum = result.agentId?.split(':')[1] || result.agentId;
-   console.log(`   https://www.8004scan.io/agents/sepolia/${agentIdNum}`);
+  console.log('🌐 View your agent on 8004scan:');
+  console.log(`   https://www.8004scan.io/agents/sepolia/${agent.id}`);
   console.log('');
   console.log('📋 Next steps:');
   console.log('   1. Update AGENT_CONFIG endpoints with your production URLs');
