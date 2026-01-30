@@ -1,0 +1,8 @@
+{
+  "id": "0x66615821b1340A544700c4bfdc8868Bf349C675B",
+  "name": "erc-8004-demo-agent",
+  "description": "A demo agent for ERC-8004 testing",
+  "a2aEndpoint": "http://localhost:3000/a2a",
+  "mcpEndpoint": "stdio",
+  "active": false
+}
